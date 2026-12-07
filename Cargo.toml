@@ -1,0 +1,11 @@
+[package]
+name = "numworks-eadk"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.96"
+license = "MIT OR Apache-2.0"
+description = "Small allocation-free Rust adapter for the NumWorks Epsilon external-app ABI"
+
+[features]
+default = []
+device = []
