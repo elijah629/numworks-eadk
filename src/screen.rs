@@ -10,6 +10,23 @@ pub enum RectError {
     PixelCount { expected: usize, actual: usize },
 }
 
+/// An in-bounds screen origin for the firmware font.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Point {
+    x: u16,
+    y: u16,
+}
+impl Point {
+    pub const fn new(x: u16, y: u16) -> Result<Self, RectError> {
+        if x >= WIDTH || y >= HEIGHT {
+            Err(RectError::OutsideDisplay)
+        } else {
+            Ok(Self { x, y })
+        }
+    }
+}
+
 /// A nonempty, in-bounds rectangle. The memory layout matches EADK.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -28,6 +45,7 @@ impl Rect {
         height: HEIGHT,
     };
 
+    #[inline]
     pub const fn new(x: u16, y: u16, width: u16, height: u16) -> Result<Self, RectError> {
         if width == 0 || height == 0 {
             return Err(RectError::Empty);
@@ -48,6 +66,7 @@ impl Rect {
     pub const fn pixel_count(self) -> usize {
         self.width as usize * self.height as usize
     }
+    #[inline]
     pub fn check_pixels(self, pixels: &[u16]) -> Result<(), RectError> {
         let expected = self.pixel_count();
         if pixels.len() != expected {
@@ -57,6 +76,28 @@ impl Rect {
             });
         }
         Ok(())
+    }
+}
+
+/// Checked RGB565 rows. It borrows the provided buffer without conversion or allocation.
+#[derive(Clone, Copy, Debug)]
+pub struct PixelBlock<'a> {
+    area: Rect,
+    pixels: &'a [u16],
+}
+impl<'a> PixelBlock<'a> {
+    #[inline]
+    pub fn new(area: Rect, pixels: &'a [u16]) -> Result<Self, RectError> {
+        area.check_pixels(pixels)?;
+        Ok(Self { area, pixels })
+    }
+    #[inline]
+    pub const fn area(self) -> Rect {
+        self.area
+    }
+    #[inline]
+    pub const fn pixels(self) -> &'a [u16] {
+        self.pixels
     }
 }
 

@@ -1,6 +1,6 @@
 [package]
 name = "numworks-eadk"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.96"
 license = "MIT OR Apache-2.0"
@@ -9,3 +9,8 @@ description = "Small allocation-free Rust adapter for the NumWorks Epsilon exter
 [features]
 default = []
 device = []
+
+[package.metadata.docs.rs]
+features = ["device"]
+targets = ["thumbv7em-none-eabihf", "x86_64-unknown-linux-gnu"]
+default-target = "thumbv7em-none-eabihf"

@@ -1,14 +1,17 @@
 #![no_std]
 #![deny(unsafe_op_in_unsafe_fn)]
 
-//! A checked, allocation-free subset of the Epsilon external-app ABI.
-//! Hardware bindings are gated to physical ARM builds; protocol types are
-//! available on the host for previews and tests.
+//! Allocation-free access to the public Epsilon external-app ABI.
 
 pub mod input;
 pub mod screen;
 
-#[cfg(all(feature = "device", target_arch = "arm", target_os = "none"))]
+#[cfg(any(test, all(feature = "device", target_arch = "arm", target_os = "none")))]
+mod abi;
+#[cfg(any(test, all(feature = "device", target_arch = "arm", target_os = "none")))]
 mod device;
-#[cfg(all(feature = "device", target_arch = "arm", target_os = "none"))]
-pub use device::Epsilon;
+#[cfg(any(test, all(feature = "device", target_arch = "arm", target_os = "none")))]
+pub use device::{Clock, Display, Epsilon, Font, Input, Power, System};
+
+#[cfg(test)]
+mod firmware_tests;
