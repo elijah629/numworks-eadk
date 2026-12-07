@@ -47,6 +47,7 @@ mod calculator {
         ));
         core::hint::black_box(device.system().external_data());
         device.clock().sleep_us(1);
+        device.clock().sleep(Duration::from_millis(1));
         device.display().draw_text(
             Point::new(12, 12).unwrap(),
             c"EADK Ready",
